@@ -7,7 +7,7 @@ export default function Delete({ user, Onclose }) {
 
   return (
     <dialog open={user} key={user?.id}>
-        <h1>Вы уверенны что хотите удалить карточку - "{user?.name}"</h1>
+        <h1>Вы точна хотите удалить эту карточку: {user?.name}</h1>
         <div>
             <button onClick={Onclose}>No</button>
             <button onClick={() => {

@@ -1,31 +1,32 @@
-import React from 'react'
-import { useDispatch } from 'react-redux'
+import React, { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { addCard, getUsers } from '../Store/Redux'
 
 export default function Add({ open, Onclose }) {
     const dispatch = useDispatch()
+    const { Users } = useSelector((state: any) => state.data)
 
     const handleSubmit = (e: any) => {
         e.preventDefault()
-        const newUser = {
-            id: Date.now(),
-            name: 
-        }
+        const body = new FormData(e.currentTarget)
+        dispatch(addCard(body))
+        Onclose()
     }
 
+    useEffect(() => {
+        dispatch(getUsers())
+    }, [])
+
   return (
-    <dialog open={open} onClose={Onclose}>
+    <dialog open={open}>
         <form onSubmit={handleSubmit}>
-            <input type="file" placeholder='Avatar' name='images' />
-            <input type="text" placeholder='Name' name='name' />
-            <input type="text" placeholder='Description' name='description' />
-            <select name="priority">
-                <option value="low">low</option>
-                <option value="medium">medium</option>
-                <option value="high">high</option>
-            </select>
-            <select name="isCompleted">
-                <option value="true">ACTIVE</option>
-                <option value="false">INACTIVE</option>
+            <input type="file" name='images' />
+            <input type="text" name='name' placeholder='Name' />
+            <input type="text" name='description' placeholder='Description' />
+            <select name="userId">
+                {Users.map((user: any) => (
+                    <option value={user.id}>{user.name}</option>
+                ))}
             </select>
             <div>
                 <button type='button' onClick={Onclose}>Cancel</button>

@@ -1,26 +1,16 @@
-import axios  from 'axios';
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { API } from '../API/API';
+import axios from "axios";
+import { API, API2 } from "../API/API";
 
 
-interface Cards {
-    id: number,
-    name: string,
-    description: string | null,
-    isCompleted: boolean,
-    priority: 'low' | 'medium' | 'high',
-    images: { id: number, url: string }[]
+
+const initialState = {
+    Cards: [],
+    Users: [],
+    loading: false,
+    loading2: false,
+    Stats: null
 }
-
-interface InitialState {
-    Data: Cards[]
-}
-
-const initialState: InitialState = {
-    Data: []
-}
-
-
 
 
 export const getCards = createAsyncThunk('data/getCards', async() => {
@@ -32,23 +22,90 @@ export const getCards = createAsyncThunk('data/getCards', async() => {
     }
 })
 
-export const deleteCard = createAsyncThunk('data/deleteCard', async(id, {dispatch}) => {
+export const getUsers = createAsyncThunk('data/getUsers', async() => {
     try {
-        await axios.delete(API+"/"+id)
+        const {data} = await axios.get(API2)
+        return data.data
+    } catch (error) {
+        console.log(error)
+    }
+})
+
+export const deleteCard = createAsyncThunk('data/deleteCatd', async(id, {dispatch}) => {
+    try {
+        await axios.delete(API+'/'+id)
         dispatch(getCards())
     } catch (error) {
         console.log(error)
     }
 })
 
-export const addCard = createAsyncThunk('data/addCard', async(newUser, {dispatch}) => {
+export const addCard = createAsyncThunk('data/addCard', async(newCard, {dispatch}) => {
     try {
-        await axios.post(API, newUser)
+        await axios.post(API, newCard)
         dispatch(getCards())
     } catch (error) {
         console.log(error)
     }
 })
+
+export const editCard = createAsyncThunk('data/editCard', async({ id, card }: any, {dispatch}) => {
+    try {
+        await axios.put(`${API}/${id}`, card)
+        dispatch(getCards())
+    } catch (error) {
+        console.log(error)
+    }
+})
+
+export const editStatusUser = createAsyncThunk('data/editStatusUser', async(id: number, {dispatch}) => {
+    try {
+        await axios.patch(`${API}/${id}/status`)
+        dispatch(getCards())
+    } catch (error) {
+        console.log(error)
+    }
+})
+
+export const getCartById = createAsyncThunk('data/getCartById', async(id: number) => {
+    try {
+        const {data} = await axios.get(`${API}/${id}`)
+        return data
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+})
+
+export const getStats = createAsyncThunk('data/getStats', async() => {
+    try {
+        const {data} = await axios.get(`${API}/stats`)
+        return data
+    } catch (error) {
+        console.log(error)
+    }
+})
+
+export const addImages = createAsyncThunk('data/addImages', async({ id, formData }: any, {dispatch}) => {
+    try {
+        await axios.post(`${API}/${id}/images`, formData)
+        dispatch(getCards())
+    } catch (error) {
+        console.log(error)
+    }
+})
+
+export const deleteImages = createAsyncThunk('data/deleteImages', async(imageId, {dispatch}) => {
+    try {
+        await axios.delete(`${API}/images/${imageId}`)
+        dispatch(getCards())
+        return imageId
+    } catch (error) {
+        console.log(error)
+    }
+})
+
+
 
 
 export const Redux = createSlice({
@@ -57,8 +114,25 @@ export const Redux = createSlice({
     reducers: {},
     extraReducers: (builder) => {
         builder.addCase(getCards.pending, (state) => {
+            state.loading = true
         }).addCase(getCards.fulfilled, (state, action) => {
-            state.Data = action.payload
-        }).addCase(getCards.rejected, (state) => {})
+            state.loading = false
+            state.Cards = action.payload
+        }).addCase(getCards.rejected, (state) => {
+            state.loading = false
+        })
+
+        .addCase(getUsers.pending, (state) => {
+            state.loading2 = true
+        }).addCase(getUsers.fulfilled, (state, action) => {
+            state.loading2 = false
+            state.Users = action.payload
+        }).addCase(getUsers.rejected, (state) => {
+            state.loading2 = false
+        })
+
+        .addCase(getStats.fulfilled, (state, action) => {
+            state.Stats = action.payload
+        })
     }
 })
