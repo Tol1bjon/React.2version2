@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import './Zustand-Sync.css';
+import Add from '../Components/Redux-sync/Add';
+import Delete from '../Components/Redux-sync/Delete';
+import Edit from '../Components/Redux-sync/Edit';
+
+const ReduxSynck = () => {
+    const DataR = useSelector((state: any) => state.reduxSync.DataR);
+    const [selectM, setSelectM] = useState<any>(null);
+    const [deleteOpen, setDeleteOpen] = useState<any>(null);
+    const [addOpen, setAddOpen] = useState(false);
+    const [editOpen, setEditOpen] = useState<any>(null);
+
+    return (
+        <section className="zsync-page">
+            <div className="zsync-header">
+                <h1 className="zsync-title">Redux Sync</h1>
+                <div className="zsync-header-actions">
+                    <span className="zsync-count">{DataR.length} users</span>
+                    <button type="button" className="zsync-add-btn" onClick={() => setAddOpen(true)}>
+                        + Добавить
+                    </button>
+                </div>
+            </div>
+
+            <div className="zsync-grid">
+                {DataR.map((user: any) => (
+                    <article key={user.id} className="zsync-card">
+                        <div className="zsync-card-top">
+                            <div>
+                                <h2 className="zsync-name">{user.name}</h2>
+                                <span className="zsync-job">{user.job}</span>
+                            </div>
+                        </div>
+
+                        <div className="zsync-info">
+                            <div className="zsync-info-row">
+                                <span className="zsync-label">Age</span>
+                                <span className="zsync-value">{user.age}</span>
+                            </div>
+                            <div className="zsync-info-row">
+                                <span className="zsync-label">City</span>
+                                <span className="zsync-value">{user.city}</span>
+                            </div>
+                            <div className="zsync-info-row">
+                                <span className="zsync-label">Email</span>
+                                <span className="zsync-value">{user.email}</span>
+                            </div>
+                        </div>
+
+                        <div className="zsync-card-footer">
+                            <span className={user.status ? 'zsync-status active' : 'zsync-status inactive'}>
+                                {user.status ? 'ACTIVE' : 'INACTIVE'}
+                            </span>
+
+                            <button onClick={() => setSelectM(user)} type="button" className="zsync-dots-btn" aria-label="More actions">
+                                •••
+                            </button>
+                        </div>
+
+                        {selectM?.id == user.id && (
+                            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                                <h3>{selectM.name}</h3>
+
+                                <div className="modal-actions">
+                                    <button type="button" onClick={() => setSelectM(null)}>Профиль</button>
+                                    <button type="button" onClick={() => {
+                                        setEditOpen(user);
+                                        setSelectM(null);
+                                    }}>Изменение</button>
+                                    <button type="button" onClick={() => {
+                                        setDeleteOpen(user);
+                                        setSelectM(null);
+                                    }}>Удаление</button>
+                                </div>
+
+                                <button type="button" className="modal-close-btn" onClick={() => setSelectM(null)}>
+                                    Закрыть
+                                </button>
+                            </div>
+                        )}
+                    </article>
+                ))}
+            </div>
+
+            {selectM && (
+                <div className="modal-overlay" onClick={() => setSelectM(null)} />
+            )}
+
+            <Delete user={deleteOpen} Onclose={() => setDeleteOpen(null)} />
+            <Add open={addOpen} Onclose={() => setAddOpen(false)} />
+            <Edit user={editOpen} Onclose={() => setEditOpen(null)} />
+        </section>
+    );
+};
+
+export default ReduxSynck;
